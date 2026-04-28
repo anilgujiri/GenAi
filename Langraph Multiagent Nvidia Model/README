@@ -288,8 +288,10 @@ This project demonstrates:
 * Improve tool routing with confidence scoring
 * Add async tool execution
 * Integrate observability (LangSmith)
+* Add prefilter
+* Improve Semantic Search by using approx nearest neighbours - HNSW
+* Post Filter - Reranking based on freshness, citations, etc
 
----
 
 ## 👨‍💻 Author Notes
 
