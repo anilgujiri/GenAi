@@ -1,0 +1,300 @@
+Here’s a clean, professional **README.md** for your project based on all the uploaded files and architecture.
+
+---
+
+# 🧠 Multi-Agent AI System with LangGraph + MCP + RAG
+
+A modular **multi-agent AI system** built using **LangGraph**, **LangChain**, and **MCP (Model Context Protocol)** that supports:
+
+* Supervisor → Planner → Executor workflow
+* Tool execution without native tool-calling
+* RAG (Retrieval-Augmented Generation)
+* Web search, weather, and scraping tools
+* Streamlit UI for interaction
+
+---
+
+## 🚀 Project Overview
+
+This project implements a **multi-agent architecture** where:
+
+1. **Supervisor Agent** decides how to handle a query
+2. **Planner Agent** generates a structured plan (tool calls)
+3. **Executor Agent** executes tools and generates final output
+
+Unlike traditional systems, **tool execution is manually parsed from text plans**, giving you full control over tool invocation logic.
+
+---
+
+## 🏗️ Architecture
+
+```
+User Input
+    ↓
+Supervisor Agent
+    ↓
+ ┌───────────────┐
+ │ planner       │ → creates plan
+ └───────────────┘
+        ↓
+Executor → parses plan → calls tools → summarises
+        ↓
+Final Answer
+```
+
+Graph implementation is done using LangGraph: 
+
+---
+
+## 📂 Project Structure
+
+```
+.
+├── app.py                 # Streamlit UI
+├── graph.py               # Main LangGraph workflow
+├── simple_graph.py        # Basic graph example
+├── agents.py              # LLM + agent definitions
+├── tools.py               # Tool implementations
+├── mcp_server.py          # MCP tool server
+├── rag_vector.py          # Vector DB + retrieval
+├── rag_oneshot.py         # Document summarization
+├── test_model.py          # LLM test script
+├── requirements.txt       # Dependencies
+```
+
+---
+
+## ⚙️ Core Components
+
+### 1. Supervisor Agent
+
+* Decides routing:
+
+  * `"planner"` → complex tasks
+  * `"executor"` → direct tool usage
+* Uses system prompt-based decisioning
+* No tools attached
+
+---
+
+### 2. Planner Agent
+
+* Converts user query into structured tool calls
+* Example output:
+
+```text
+1. search("latest AI news")
+2. scrape("https://example.com")
+```
+
+Defined in: 
+
+---
+
+### 3. Executor (Custom Logic)
+
+Instead of relying on LLM tool calling:
+
+* Parses plan using regex
+* Maps tool names → actual functions
+* Executes them manually
+
+```python
+pattern = r'(\w+)\("([^"]+)"\)'
+```
+
+Execution logic: 
+
+---
+
+### 4. Tools Layer
+
+Available tools:
+
+| Tool      | Description        |
+| --------- | ------------------ |
+| `search`  | DuckDuckGo search  |
+| `weather` | Weather API        |
+| `scrape`  | Web scraping       |
+| `rag`     | Document retrieval |
+
+Implementation: 
+
+---
+
+### 5. MCP Tool Server
+
+Provides tools over **SSE (Server-Sent Events)**:
+
+* `search(query)`
+* `weather(city)`
+* `scrape(url)`
+
+Run with:
+
+```bash
+python mcp_server.py
+```
+
+Code: 
+
+---
+
+### 6. RAG System
+
+#### Vector DB Creation
+
+* Uses **ChromaDB**
+* Embeddings via NVIDIA/OpenAI
+
+```python
+db = Chroma.from_documents(...)
+```
+
+#### Retrieval
+
+* Top-k similarity search (k=3)
+
+Code: 
+
+---
+
+### 7. Streamlit UI
+
+Run interactive chatbot:
+
+```bash
+streamlit run app.py
+```
+
+Features:
+
+* Chat interface
+* File upload
+* Document summarization
+
+UI code: 
+
+---
+
+## 🔄 Execution Flow
+
+### Case 1: Simple Query
+
+```
+User → Supervisor → Executor → Tool → Answer
+```
+
+### Case 2: Complex Query
+
+```
+User → Supervisor → Planner → Executor → Tools → Answer
+```
+
+---
+
+## 🧪 Example Queries
+
+* "Current weather in Mumbai"
+* "Latest AI news"
+* "Summarize uploaded document"
+* "Scrape this URL and summarize"
+
+---
+
+## 🧩 Key Design Decisions
+
+### ✅ No Native Tool Calling
+
+* Avoids LLM hallucination in tool usage
+* Gives deterministic execution
+
+### ✅ Text-Based Planning
+
+* Easier debugging
+* Full control over execution
+
+### ✅ Modular Architecture
+
+* Easily plug new tools or agents
+
+---
+
+## 🔧 Installation
+
+```bash
+git clone <repo>
+cd project
+pip install -r requirements.txt
+```
+
+Requirements file: 
+
+---
+
+## 🔑 Environment Variables
+
+Create `.env`:
+
+```env
+NVIDIA_API_KEY=your_key
+NVIDIA_BASE_URL=your_endpoint
+```
+
+---
+
+## ▶️ Running the Project
+
+### 1. Start MCP Server
+
+```bash
+python mcp_server.py
+```
+
+### 2. Run App
+
+```bash
+streamlit run app.py
+```
+
+---
+
+## 🧠 Learning Highlights
+
+This project demonstrates:
+
+* Multi-agent orchestration (Supervisor–Planner–Executor)
+* LangGraph workflows
+* Manual tool execution pipelines
+* RAG with vector databases
+* MCP-based tool serving
+* Real-world AI system design
+
+---
+
+## ⚠️ Limitations
+
+* Regex-based tool parsing can break on complex plans
+* Weather API is hardcoded to fixed coordinates
+* No memory persistence beyond session
+* Limited error handling
+
+---
+
+## 🚀 Future Improvements
+
+* Replace regex with structured JSON planning
+* Add memory (short-term + long-term)
+* Improve tool routing with confidence scoring
+* Add async tool execution
+* Integrate observability (LangSmith)
+
+---
+
+## 👨‍💻 Author Notes
+
+This project is a strong foundation for:
+
+* Agentic AI systems
+* Production-grade orchestration
+* LangGraph experimentation
